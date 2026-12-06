@@ -2,7 +2,7 @@ workflows:
   ios-simulator-check:
     name: iOS Simulator Build Check
     instance_type: mac_mini_m2
-    max_build_duration: 30
+    max_build_duration: 90
     environment:
       xcode: latest
       # Both AndariumCore and GuestHostCore Package.swift now declare
@@ -11,6 +11,22 @@ workflows:
     scripts:
       - name: Show Xcode version
         script: xcodebuild -version && swift --version
+      - name: Prepare apple-gpu-vulkan-experiment dependencies
+        script: |
+          set -euo pipefail
+          ./dependencies/prepare.sh --product apple-gpu-vulkan-experiment --no-fetch
+      - name: Build apple-gpu for iOS Simulator (software GPU)
+        script: |
+          set -euo pipefail
+          ./dependencies/build-apple-gpu.sh --platform ios-simulator --verify-only
+      - name: Build Kernarium iOS Simulator Android runtime (4 KiB, software GPU)
+        script: |
+          set -euo pipefail
+          cmake --build --preset kernarium-ios-simulator-android --target KernariumRuntime --parallel
+      - name: Package iOS frameworks (simulator slice only)
+        script: |
+          set -euo pipefail
+          ./Kernarium/scripts/package-ios-frameworks.sh --sdk simulator --runtimes android
       - name: Build Andarium for iOS Simulator (no signing)
         script: |
           set -euo pipefail
@@ -29,7 +45,7 @@ workflows:
   ios-ipa-build:
     name: iOS IPA Build
     instance_type: mac_mini_m2
-    max_build_duration: 60
+    max_build_duration: 120
     environment:
       xcode: latest
       # You must configure the following in Codemagic UI > Environment variables:
@@ -42,6 +58,30 @@ workflows:
     scripts:
       - name: Show Xcode version
         script: xcodebuild -version && swift --version
+      - name: Prepare apple-gpu-vulkan-experiment dependencies
+        script: |
+          set -euo pipefail
+          ./dependencies/prepare.sh --product apple-gpu-vulkan-experiment --no-fetch
+      - name: Build apple-gpu for iOS Device (Metal GPU)
+        script: |
+          set -euo pipefail
+          ./dependencies/build-apple-gpu.sh --platform ios --verify-only
+      - name: Build apple-gpu for iOS Simulator (software GPU)
+        script: |
+          set -euo pipefail
+          ./dependencies/build-apple-gpu.sh --platform ios-simulator --verify-only
+      - name: Build Kernarium iOS Device Android runtime (4 KiB)
+        script: |
+          set -euo pipefail
+          cmake --build --preset kernarium-ios-device-android --target KernariumRuntime --parallel
+      - name: Build Kernarium iOS Simulator Android runtime (4 KiB, software GPU)
+        script: |
+          set -euo pipefail
+          cmake --build --preset kernarium-ios-simulator-android --target KernariumRuntime --parallel
+      - name: Package iOS frameworks (device + simulator slices)
+        script: |
+          set -euo pipefail
+          ./Kernarium/scripts/package-ios-frameworks.sh --sdk device --sdk simulator --runtimes android
       - name: Resolve SPM dependencies
         script: |
           xcodebuild \
