@@ -35,7 +35,7 @@ struct FilesBar: View {
     }
 
     var body: some View {
-        GlassEffectContainer(spacing: 10) {
+        .glassEffectContainerBack(spacing: 10) {
             VStack(spacing: 10) {
                 if browser.conflict != nil || browser.transfer != nil {
                     FileTransferSlot(browser: browser)
@@ -195,7 +195,7 @@ struct FilesBar: View {
                 } label: {
                     actionLabel("Export", symbol: "square.and.arrow.up")
                 }
-                .buttonStyle(.glassProminent)
+                .glassProminentButtonStyleBack()
                 .disabled(browser.busy)
             }
         }

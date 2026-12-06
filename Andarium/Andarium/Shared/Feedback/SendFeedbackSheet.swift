@@ -734,7 +734,7 @@ struct SendFeedbackSheet: View {
                         .font(.footnote)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(Words.createBugReport, action: model.createBugReport)
-                        .buttonStyle(.glassProminent)
+                        .glassProminentButtonStyleBack()
                         .controlSize(.small)
                         .disabled(!state.canMakeBugReport)
                         .accessibilityIdentifier("feedback-create-bug-report")

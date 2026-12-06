@@ -95,7 +95,8 @@ extension View {
     }
 
     /// Applies `safeAreaBar` on iOS 26 and later; falls back to `safeAreaInset`
-    /// on earlier systems.
+    /// on earlier systems. On iOS 18, `safeAreaInset` only accepts `HorizontalAlignment`
+    /// for horizontal edges, so we convert `Alignment` appropriately.
     @ViewBuilder func safeAreaBarBack<Content: View>(
         edge: VerticalEdge, alignment: Alignment = .center, spacing: CGFloat? = nil,
         @ViewBuilder content: @escaping () -> Content
@@ -103,7 +104,19 @@ extension View {
         if #available(iOS 26, *) {
             self.safeAreaBar(edge: edge, alignment: alignment, spacing: spacing, content: content)
         } else {
-            self.safeAreaInset(edge: edge, alignment: alignment, spacing: spacing, content: content)
+            let horizontalAlignment: HorizontalAlignment? = {
+                switch alignment {
+                case .leading: return .leading
+                case .trailing: return .trailing
+                case .center: return .center
+                default: return .center
+                }
+            }()
+            if let h = horizontalAlignment {
+                self.safeAreaInset(edge: edge, alignment: h, spacing: spacing, content: content)
+            } else {
+                self.safeAreaInset(edge: edge, spacing: spacing, content: content)
+            }
         }
     }
 
@@ -126,6 +139,46 @@ extension View {
             self
         }
     }
+
+    /// Applies `.buttonStyle(.glassProminent)` on iOS 26 and later; falls back to
+    /// `.buttonStyle(.borderedProminent)` on earlier systems.
+    @ViewBuilder func glassProminentButtonStyleBack() -> some View {
+        if #available(iOS 26, *) {
+            self.buttonStyle(.glassProminent)
+        } else {
+            self.buttonStyle(.borderedProminent)
+        }
+    }
+
+    /// Wraps content in `GlassEffectContainer` on iOS 26+; no-op on earlier systems.
+    @ViewBuilder func glassEffectContainerBack(spacing: CGFloat = 10, @ViewBuilder content: @escaping () -> some View) -> some View {
+        if #available(iOS 26, *) {
+            GlassEffectContainer(spacing: spacing) { content() }
+        } else {
+            content()
+        }
+    }
+
+    /// Applies `.buttonStyle(.glassProminent)` on iOS 26 and later; falls back to
+    /// `.buttonStyle(.borderedProminent)` on earlier systems.
+    @ViewBuilder func glassProminentButtonStyleBack() -> some View {
+        if #available(iOS 26, *) {
+            self.buttonStyle(.glassProminent)
+        } else {
+            self.buttonStyle(.borderedProminent)
+        }
+    }
+
+    /// Applies `scrollEdgeEffectStyle(.none, for:)` on iOS 26 and later;
+    /// no-op on earlier systems (the effect didn't exist, so nothing to disable).
+    @ViewBuilder func scrollEdgeEffectHiddenBack() -> some View {
+        if #available(iOS 26, *) {
+            self.scrollEdgeEffectStyle(.none, for: .horizontal)
+        } else {
+            self
+        }
+    }
+}
 
     /// Uses the iOS 26 `coordinateSpace` protocol when available; otherwise
     /// uses the named coordinate space fallback.

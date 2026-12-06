@@ -212,7 +212,7 @@ struct TextMessageBar: View {
                     }
                     .frame(width: 30, height: 30)
                 }
-                .buttonStyle(.glassProminent)
+                .glassProminentButtonStyleBack()
                 .buttonBorderShape(.circle)
                 .disabled(sending || !model.canSendTextMessage)
                 .keyboardShortcut(.return, modifiers: .command)

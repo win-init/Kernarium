@@ -194,7 +194,7 @@ struct SideKeysOverlay: View {
                 .allowsHitTesting(false)
                 .transition(.opacity)
 
-                GlassEffectContainer(spacing: 4) {
+                .glassEffectContainerBack(spacing: 4) {
                     HStack(alignment: .top, spacing: KeyMetrics.columnGap) {
                         if leading {
                             powerColumn
