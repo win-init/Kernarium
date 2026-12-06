@@ -940,4 +940,3 @@ struct BackupSection: View {
             .id("backup")
         }
     }
-}
