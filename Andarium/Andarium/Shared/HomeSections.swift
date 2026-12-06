@@ -37,143 +37,82 @@ extension View {
 
     // MARK: - Glass effect helpers (iOS 26+ with iOS 18 fallbacks)
 
-    func glassBack<S: InsettableShape>(in shape: S) -> some View {
-        if #available(iOS 26, *) { return _glassBack_iOS26(in: shape) } else { return self }
-    }
-    @available(iOS 26, *) func _glassBack_iOS26<S: InsettableShape>(in shape: S) -> some View {
-        self.glassEffect(.regular, in: shape)
+    @ViewBuilder func glassBack<S: InsettableShape>(in shape: S) -> some View {
+        if #available(iOS 26, *) { glassEffect(.regular, in: shape) } else { self }
     }
 
-    func glassBackInteractive<S: InsettableShape>(in shape: S) -> some View {
-        if #available(iOS 26, *) { return _glassBackInteractive_iOS26(in: shape) } else { return self }
-    }
-    @available(iOS 26, *) func _glassBackInteractive_iOS26<S: InsettableShape>(in shape: S) -> some View {
-        self.glassEffect(.regular.interactive(), in: shape)
+    @ViewBuilder func glassBackInteractive<S: InsettableShape>(in shape: S) -> some View {
+        if #available(iOS 26, *) { glassEffect(.regular.interactive(), in: shape) } else { self }
     }
 
-    func glassBackTinted<S: InsettableShape>(in shape: S, tint: Color) -> some View {
-        if #available(iOS 26, *) { return _glassBackTinted_iOS26(in: shape, tint: tint) } else { return self }
-    }
-    @available(iOS 26, *) func _glassBackTinted_iOS26<S: InsettableShape>(in shape: S, tint: Color) -> some View {
-        self.glassEffect(.regular.tint(tint), in: shape)
+    @ViewBuilder func glassBackTinted<S: InsettableShape>(in shape: S, tint: Color) -> some View {
+        if #available(iOS 26, *) { glassEffect(.regular.tint(tint), in: shape) } else { self }
     }
 
-    func glassBackTintedInteractive<S: InsettableShape>(in shape: S, tint: Color) -> some View {
-        if #available(iOS 26, *) { return _glassBackTintedInteractive_iOS26(in: shape, tint: tint) } else { return self }
-    }
-    @available(iOS 26, *) func _glassBackTintedInteractive_iOS26<S: InsettableShape>(in shape: S, tint: Color) -> some View {
-        self.glassEffect(.regular.tint(tint).interactive(), in: shape)
+    @ViewBuilder func glassBackTintedInteractive<S: InsettableShape>(in shape: S, tint: Color) -> some View {
+        if #available(iOS 26, *) { glassEffect(.regular.tint(tint).interactive(), in: shape) } else { self }
     }
 
-    func glassBackConditionalTint<S: InsettableShape>(in shape: S, tint: Color?) -> some View {
-        if #available(iOS 26, *) { return _glassBackConditionalTint_iOS26(in: shape, tint: tint) } else { return self }
-    }
-    @available(iOS 26, *) func _glassBackConditionalTint_iOS26<S: InsettableShape>(in shape: S, tint: Color?) -> some View {
-        if let tint { self.glassEffect(.regular.tint(tint), in: shape) } else { self.glassEffect(.regular, in: shape) }
-    }
-
-    func glassButtonStyleBack() -> some View {
-        if #available(iOS 26, *) { return _glassButtonStyleBack_iOS26() } else { return self.buttonStyle(.borderedProminent) }
-    }
-    @available(iOS 26, *) func _glassButtonStyleBack_iOS26() -> some View { self.buttonStyle(.glass) }
-
-    func glassProminentButtonStyleBack() -> some View {
-        if #available(iOS 26, *) { return _glassProminentButtonStyleBack_iOS26() } else { return self.buttonStyle(.borderedProminent) }
-    }
-    @available(iOS 26, *) func _glassProminentButtonStyleBack_iOS26() -> some View { self.buttonStyle(.glassProminent) }
-
-    func glassEffectContainerBack(spacing: CGFloat = 10, @ViewBuilder content: @escaping () -> some View) -> some View {
-        if #available(iOS 26, *) { return _glassEffectContainerBack_iOS26(spacing: spacing, content: content) } else { return content() }
-    }
-    @available(iOS 26, *) func _glassEffectContainerBack_iOS26(@ViewBuilder content: @escaping () -> some View) -> some View {
-        GlassEffectContainer(spacing: 10) { content() }
+    @ViewBuilder func glassBackConditionalTint<S: InsettableShape>(in shape: S, tint: Color?) -> some View {
+        if #available(iOS 26, *), let tint {
+            glassEffect(.regular.tint(tint), in: shape)
+        } else if #available(iOS 26, *) {
+            glassEffect(.regular, in: shape)
+        } else {
+            self
+        }
     }
 
-    func scrollEdgeEffectHiddenBack() -> some View {
-        if #available(iOS 26, *) { return _scrollEdgeEffectHiddenBack_iOS26() } else { return self }
+    @ViewBuilder func glassButtonStyleBack() -> some View {
+        if #available(iOS 26, *) { buttonStyle(.glass) } else { buttonStyle(.borderedProminent) }
     }
-    @available(iOS 26, *) func _scrollEdgeEffectHiddenBack_iOS26() -> some View {
-        self.scrollEdgeEffectStyle(.none, for: .horizontal)
+
+    @ViewBuilder func glassProminentButtonStyleBack() -> some View {
+        if #available(iOS 26, *) { buttonStyle(.glassProminent) } else { buttonStyle(.borderedProminent) }
+    }
+
+    @ViewBuilder func glassEffectContainerBack(
+        spacing: CGFloat = 10, @ViewBuilder content: @escaping () -> some View
+    ) -> some View {
+        if #available(iOS 26, *) {
+            GlassEffectContainer(spacing: spacing) { content() }
+        } else {
+            content()
+        }
+    }
+
+    @ViewBuilder func scrollEdgeEffectHiddenBack() -> some View {
+        if #available(iOS 26, *) {
+            scrollEdgeEffectStyle(.none, for: .horizontal)
+        } else {
+            self
+        }
     }
 
     // MARK: - Safe area bar (iOS 26 safeAreaBar -> iOS 18 safeAreaInset)
-    func safeAreaBarBack<Content: View>(
+
+    @ViewBuilder func safeAreaBarBack<Content: View>(
         edge: VerticalEdge, alignment: Alignment = .center, spacing: CGFloat? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        if #available(iOS 26, *) { return _safeAreaBarBack_iOS26(edge: edge, alignment: alignment, spacing: spacing, content: content) } else { return _safeAreaBarBack_iOS18(edge: edge, alignment: alignment, spacing: spacing, content: content) }
-    }
-    @available(iOS 26, *) func _safeAreaBarBack_iOS26<Content: View>(edge: VerticalEdge, alignment: Alignment, spacing: CGFloat?, content: @escaping () -> Content) -> some View {
-        self.safeAreaBar(edge: edge, alignment: alignment, spacing: spacing, content: content)
-    }
-    func _safeAreaBarBack_iOS18<Content: View>(edge: VerticalEdge, alignment: Alignment, spacing: CGFloat?, content: @escaping () -> Content) -> some View {
-        let h: HorizontalAlignment? = {
-            switch alignment { case .leading: return .leading; case .trailing: return .trailing; case .center: return .center; default: return .center }
-        }()
-        if let h { return self.safeAreaInset(edge: edge, alignment: h, spacing: spacing, content: content) } else { return self.safeAreaInset(edge: edge, spacing: spacing, content: content) }
-    }
-
-    // MARK: - Glass button styles
-    func glassButtonStyleBack() -> some View {
-        if #available(iOS 26, *) { return _glassButtonStyleBack_iOS26() } else { return self.buttonStyle(.borderedProminent) }
-    }
-    @available(iOS 26, *) func _glassButtonStyleBack_iOS26() -> some View { self.buttonStyle(.glass) }
-
-    func glassProminentButtonStyleBack() -> some View {
-        if #available(iOS 26, *) { return _glassProminentButtonStyleBack_iOS26() } else { return self.buttonStyle(.borderedProminent) }
-    }
-    @available(iOS 26, *) func _glassProminentButtonStyleBack_iOS26() -> some View { self.buttonStyle(.glassProminent) }
-
-    // MARK: - GlassEffectContainer
-    func glassEffectContainerBack(spacing: CGFloat = 10, @ViewBuilder content: @escaping () -> some View) -> some View {
-        if #available(iOS 26, *) { return _glassEffectContainerBack_iOS26(spacing: spacing, content: content) } else { return content() }
-    }
-    @available(iOS 26, *) func _glassEffectContainerBack_iOS26(spacing: CGFloat, @ViewBuilder content: @escaping () -> some View) -> some View {
-        GlassEffectContainer(spacing: spacing) { content() }
-    }
-
-    // MARK: - Scroll edge effect
-    func scrollEdgeEffectHiddenBack() -> some View {
-        if #available(iOS 26, *) { return _scrollEdgeEffectHiddenBack_iOS26() } else { return self }
-    }
-    @available(iOS 26, *) func _scrollEdgeEffectHiddenBack_iOS26() -> some View {
-        self.scrollEdgeEffectStyle(.none, for: .horizontal)
-    }
-}
-
-    /// Uses the iOS 26 `coordinateSpace` protocol when available; otherwise
-    /// uses the named coordinate space fallback.
-    @ViewBuilder func coordinateSpaceBack(_ space: CoordinateSpaceProtocol) -> some View {
         if #available(iOS 26, *) {
-            self
+            safeAreaBar(edge: edge, alignment: alignment, spacing: spacing, content: content)
         } else {
-            self
+            safeAreaInset(
+                edge: edge, alignment: horizontalEdge(alignment), spacing: spacing,
+                content: content)
+        }
+    }
+
+    /// The horizontal part of an alignment, for `safeAreaInset` before iOS 26.
+    private func horizontalEdge(_ alignment: Alignment) -> HorizontalAlignment {
+        switch alignment {
+        case .leading: return .leading
+        case .trailing: return .trailing
+        default: return .center
         }
     }
 }
-
-// iOS 26 introduced `CoordinateSpaceProtocol`; on iOS 18 we use the legacy
-// `CoordinateSpace` enum via a typealias.
-#if swift(>=6.0) // placeholder: actual availability check is at use sites
-typealias CoordinateSpaceProtocol = CoordinateSpace
-#endif
-
-// Safe coordinate space access helpers for iOS 18 compatibility.
-// iOS 26 may change `.coordinateSpace` property types; these wrappers provide
-// a stable interface.
-extension View {
-    /// Returns the named coordinate space for the view, with iOS 18 fallback.
-    func namedCoordinateSpace(_ name: String) -> some View {
-        if #available(iOS 26, *) {
-            return self
-        } else {
-            return self
-        }
-    }
-}
-
-// For GeometryProxy and UIScreen coordinateSpace property access,
-// use #available checks at call sites when accessing the property.
 
 /// A note beneath a group whose switch says it for VoiceOver: drawn, and with
 /// VoiceOver running not read a second time as a loose element.
@@ -940,3 +879,4 @@ struct BackupSection: View {
             .id("backup")
         }
     }
+}
