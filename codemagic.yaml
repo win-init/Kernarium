@@ -20,8 +20,10 @@ workflows:
           RELEASE_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/imxieyi/Kernarium/releases/latest)
           TAG="${RELEASE_URL##*/}"
           echo "Latest release tag: $TAG"
-          # Construct IPA download URL from known asset naming pattern
-          IPA_URL="https://github.com/imxieyi/Kernarium/releases/download/${TAG}/Andarium-${TAG}.ipa"
+          # Release tags are prefixed with "andarium-" but IPA assets use the version without prefix
+          # e.g., tag "andarium-1.2" -> asset "Andarium-1.2.ipa"
+          VERSION="${TAG#andarium-}"
+          IPA_URL="https://github.com/imxieyi/Kernarium/releases/download/${TAG}/Andarium-${VERSION}.ipa"
           echo "Downloading IPA from $IPA_URL"
           curl -L --fail -o Andarium.ipa "$IPA_URL"
 
