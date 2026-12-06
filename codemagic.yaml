@@ -17,13 +17,7 @@ workflows:
           set -x
           # Fetch exact IPA downloadURL from sideload/source.json (no GitHub API rate limits, no guessing)
           # JSON path: .apps[0].versions[0].downloadURL
-          IPA_URL=$(python3 -c "
-import urllib.request, json
-url = 'https://raw.githubusercontent.com/imxieyi/Kernarium/main/sideload/source.json'
-with urllib.request.urlopen(url) as f:
-    data = json.load(f)
-print(data['apps'][0]['versions'][0]['downloadURL'])
-")
+          IPA_URL=$(python3 -c "import urllib.request, json; print(json.load(urllib.request.urlopen('https://raw.githubusercontent.com/imxieyi/Kernarium/main/sideload/source.json'))['apps'][0]['versions'][0]['downloadURL'])")
           if [ -z "$IPA_URL" ]; then
             echo "ERROR: Could not resolve downloadURL from source.json" >&2
             exit 1
