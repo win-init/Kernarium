@@ -25,13 +25,26 @@ workflows:
           echo "Downloading IPA from $IPA_URL"
           curl -L --fail -o Andarium.ipa "$IPA_URL"
 
-          # Extract Frameworks from the IPA (these are iphoneos/arm64 device slices)
+          # Extract Frameworks and resources from the IPA (these are iphoneos/arm64 device slices)
           unzip -q Andarium.ipa -d ipa_extract
           FRAMEWORKS_DIR="ipa_extract/Payload/Andarium.app/Frameworks"
           if [ ! -d "$FRAMEWORKS_DIR" ]; then
             echo "ERROR: Frameworks directory not found in IPA" >&2
             exit 1
           fi
+
+          # Copy .build/ resources from the IPA (andarium-system, kernel images, etc.)
+          # The Xcode project expects these at .build/ relative to the project root
+          IPA_APP_DIR="ipa_extract/Payload/Andarium.app"
+          for resource in andarium-system; do
+            if [ -e "$IPA_APP_DIR/$resource" ]; then
+              echo "Copying $resource to .build/"
+              mkdir -p .build
+              cp -R "$IPA_APP_DIR/$resource" .build/
+            else
+              echo "WARNING: $resource not found in IPA, skipping" >&2
+            fi
+          done
 
           # Create .build/kernarium-xcframeworks and wrap each .framework as XCFramework
           # The extracted frameworks are already iphoneos/arm64 (device) slices.
@@ -61,7 +74,7 @@ workflows:
 
           # Cleanup
           rm -rf Andarium.ipa ipa_extract
-          echo "All XCFrameworks ready in .build/kernarium-xcframeworks/"
+          echo "All XCFrameworks and .build/ resources ready"
       - name: Build Andarium for iOS Device (no signing)
         script: |
           set -euo pipefail
