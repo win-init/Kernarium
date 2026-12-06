@@ -37,7 +37,7 @@ Alternatively, install the IPA from [releases](https://github.com/imxieyi/Kernar
 
 A few things to know:
 
-- iOS 26 or later is required.
+- iOS 18.0 or later is required. Family of 26.0 is not supported.
 - A free Apple ID works, but the app expires after 7 days and must be refreshed in AltStore or SideStore.
 - With a free Apple ID, Android gets less memory unless your tool keeps the increased memory limit: AltStore 2.2 or later does, SideStore doesn't by default.
 - JIT is optional and turns on by itself. To use it, assign the universal script to Andarium in StikDebug once, then open Andarium from StikDebug.
