@@ -81,12 +81,3 @@ workflows:
             | xcpretty || exit 1
     artifacts:
       - build/ipa/Andarium.ipa
-    publishing:
-      email:
-        recipients:
-          - ${EMAIL_RECIPIENT}
-      # To auto-publish to TestFlight, uncomment and configure:
-      # app_store_connect:
-      #   api_key: ${APP_STORE_CONNECT_API_KEY}
-      #   api_key_id: ${APP_STORE_CONNECT_API_KEY_ID}
-      #   api_issuer_id: ${APP_STORE_CONNECT_API_ISSUER_ID}
