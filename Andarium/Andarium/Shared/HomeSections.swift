@@ -35,148 +35,109 @@ extension View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Applies `glassEffect` on iOS 26 and later; the view is unchanged on
-    /// earlier systems, so the same source builds against the iOS 18 SDK.
-    @ViewBuilder func glassBack<S: InsettableShape>(in shape: S) -> some View {
-        if #available(iOS 26, *) {
-            self.glassEffect(.regular, in: shape)
-        } else {
-            self
-        }
+    // MARK: - Glass effect helpers (iOS 26+ with iOS 18 fallbacks)
+
+    func glassBack<S: InsettableShape>(in shape: S) -> some View {
+        if #available(iOS 26, *) { return _glassBack_iOS26(in: shape) } else { return self }
+    }
+    @available(iOS 26, *) func _glassBack_iOS26<S: InsettableShape>(in shape: S) -> some View {
+        self.glassEffect(.regular, in: shape)
     }
 
-    /// Applies `glassEffect(.regular.interactive())` on iOS 26 and later;
-    /// the view is unchanged on earlier systems.
-    @ViewBuilder func glassBackInteractive<S: InsettableShape>(in shape: S) -> some View {
-        if #available(iOS 26, *) {
-            self.glassEffect(.regular.interactive(), in: shape)
-        } else {
-            self
-        }
+    func glassBackInteractive<S: InsettableShape>(in shape: S) -> some View {
+        if #available(iOS 26, *) { return _glassBackInteractive_iOS26(in: shape) } else { return self }
+    }
+    @available(iOS 26, *) func _glassBackInteractive_iOS26<S: InsettableShape>(in shape: S) -> some View {
+        self.glassEffect(.regular.interactive(), in: shape)
     }
 
-    /// Applies `glassEffect(.regular.tint(_:))` on iOS 26 and later; the view
-    /// is unchanged on earlier systems.
-    @ViewBuilder func glassBackTinted<S: InsettableShape>(in shape: S, tint: Color) -> some View {
-        if #available(iOS 26, *) {
-            self.glassEffect(.regular.tint(tint), in: shape)
-        } else {
-            self
-        }
+    func glassBackTinted<S: InsettableShape>(in shape: S, tint: Color) -> some View {
+        if #available(iOS 26, *) { return _glassBackTinted_iOS26(in: shape, tint: tint) } else { return self }
+    }
+    @available(iOS 26, *) func _glassBackTinted_iOS26<S: InsettableShape>(in shape: S, tint: Color) -> some View {
+        self.glassEffect(.regular.tint(tint), in: shape)
     }
 
-    /// Applies `glassEffect(.regular.tint(_:).interactive())` on iOS 26 and
-    /// later; the view is unchanged on earlier systems.
-    @ViewBuilder func glassBackTintedInteractive<S: InsettableShape>(
-        in shape: S, tint: Color
-    ) -> some View {
-        if #available(iOS 26, *) {
-            self.glassEffect(.regular.tint(tint).interactive(), in: shape)
-        } else {
-            self
-        }
+    func glassBackTintedInteractive<S: InsettableShape>(in shape: S, tint: Color) -> some View {
+        if #available(iOS 26, *) { return _glassBackTintedInteractive_iOS26(in: shape, tint: tint) } else { return self }
+    }
+    @available(iOS 26, *) func _glassBackTintedInteractive_iOS26<S: InsettableShape>(in shape: S, tint: Color) -> some View {
+        self.glassEffect(.regular.tint(tint).interactive(), in: shape)
     }
 
-    /// Applies `glassEffect(.regular)` with an optional tint on iOS 26 and
-    /// later; the view is unchanged on earlier systems. A `nil` tint means no
-    /// tint.
-    @ViewBuilder func glassBackConditionalTint<S: InsettableShape>(
-        in shape: S, tint: Color?
-    ) -> some View {
-        if #available(iOS 26, *) {
-            if let tint {
-                self.glassEffect(.regular.tint(tint), in: shape)
-            } else {
-                self.glassEffect(.regular, in: shape)
-            }
-        } else {
-            self
-        }
+    func glassBackConditionalTint<S: InsettableShape>(in shape: S, tint: Color?) -> some View {
+        if #available(iOS 26, *) { return _glassBackConditionalTint_iOS26(in: shape, tint: tint) } else { return self }
+    }
+    @available(iOS 26, *) func _glassBackConditionalTint_iOS26<S: InsettableShape>(in shape: S, tint: Color?) -> some View {
+        if let tint { self.glassEffect(.regular.tint(tint), in: shape) } else { self.glassEffect(.regular, in: shape) }
     }
 
-    /// Applies `safeAreaBar` on iOS 26 and later; falls back to `safeAreaInset`
-    /// on earlier systems. On iOS 18, `safeAreaInset` only accepts `HorizontalAlignment`
-    /// for horizontal edges, so we convert `Alignment` appropriately.
-    @ViewBuilder func safeAreaBarBack<Content: View>(
+    func glassButtonStyleBack() -> some View {
+        if #available(iOS 26, *) { return _glassButtonStyleBack_iOS26() } else { return self.buttonStyle(.borderedProminent) }
+    }
+    @available(iOS 26, *) func _glassButtonStyleBack_iOS26() -> some View { self.buttonStyle(.glass) }
+
+    func glassProminentButtonStyleBack() -> some View {
+        if #available(iOS 26, *) { return _glassProminentButtonStyleBack_iOS26() } else { return self.buttonStyle(.borderedProminent) }
+    }
+    @available(iOS 26, *) func _glassProminentButtonStyleBack_iOS26() -> some View { self.buttonStyle(.glassProminent) }
+
+    func glassEffectContainerBack(spacing: CGFloat = 10, @ViewBuilder content: @escaping () -> some View) -> some View {
+        if #available(iOS 26, *) { return _glassEffectContainerBack_iOS26(spacing: spacing, content: content) } else { return content() }
+    }
+    @available(iOS 26, *) func _glassEffectContainerBack_iOS26(@ViewBuilder content: @escaping () -> some View) -> some View {
+        GlassEffectContainer(spacing: 10) { content() }
+    }
+
+    func scrollEdgeEffectHiddenBack() -> some View {
+        if #available(iOS 26, *) { return _scrollEdgeEffectHiddenBack_iOS26() } else { return self }
+    }
+    @available(iOS 26, *) func _scrollEdgeEffectHiddenBack_iOS26() -> some View {
+        self.scrollEdgeEffectStyle(.none, for: .horizontal)
+    }
+
+    // MARK: - Safe area bar (iOS 26 safeAreaBar -> iOS 18 safeAreaInset)
+    func safeAreaBarBack<Content: View>(
         edge: VerticalEdge, alignment: Alignment = .center, spacing: CGFloat? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        if #available(iOS 26, *) {
-            self.safeAreaBar(edge: edge, alignment: alignment, spacing: spacing, content: content)
-        } else {
-            let horizontalAlignment: HorizontalAlignment? = {
-                switch alignment {
-                case .leading: return .leading
-                case .trailing: return .trailing
-                case .center: return .center
-                default: return .center
-                }
-            }()
-            if let h = horizontalAlignment {
-                self.safeAreaInset(edge: edge, alignment: h, spacing: spacing, content: content)
-            } else {
-                self.safeAreaInset(edge: edge, spacing: spacing, content: content)
-            }
-        }
+        if #available(iOS 26, *) { return _safeAreaBarBack_iOS26(edge: edge, alignment: alignment, spacing: spacing, content: content) } else { return _safeAreaBarBack_iOS18(edge: edge, alignment: alignment, spacing: spacing, content: content) }
+    }
+    @available(iOS 26, *) func _safeAreaBarBack_iOS26<Content: View>(edge: VerticalEdge, alignment: Alignment, spacing: CGFloat?, content: @escaping () -> Content) -> some View {
+        self.safeAreaBar(edge: edge, alignment: alignment, spacing: spacing, content: content)
+    }
+    func _safeAreaBarBack_iOS18<Content: View>(edge: VerticalEdge, alignment: Alignment, spacing: CGFloat?, content: @escaping () -> Content) -> some View {
+        let h: HorizontalAlignment? = {
+            switch alignment { case .leading: return .leading; case .trailing: return .trailing; case .center: return .center; default: return .center }
+        }()
+        if let h { return self.safeAreaInset(edge: edge, alignment: h, spacing: spacing, content: content) } else { return self.safeAreaInset(edge: edge, spacing: spacing, content: content) }
     }
 
-    /// Applies `.buttonStyle(.glass)` on iOS 26 and later; falls back to
-    /// `.buttonStyle(.borderedProminent)` on earlier systems.
-    @ViewBuilder func glassButtonStyleBack() -> some View {
-        if #available(iOS 26, *) {
-            self.buttonStyle(.glass)
-        } else {
-            self.buttonStyle(.borderedProminent)
-        }
+    // MARK: - Glass button styles
+    func glassButtonStyleBack() -> some View {
+        if #available(iOS 26, *) { return _glassButtonStyleBack_iOS26() } else { return self.buttonStyle(.borderedProminent) }
+    }
+    @available(iOS 26, *) func _glassButtonStyleBack_iOS26() -> some View { self.buttonStyle(.glass) }
+
+    func glassProminentButtonStyleBack() -> some View {
+        if #available(iOS 26, *) { return _glassProminentButtonStyleBack_iOS26() } else { return self.buttonStyle(.borderedProminent) }
+    }
+    @available(iOS 26, *) func _glassProminentButtonStyleBack_iOS26() -> some View { self.buttonStyle(.glassProminent) }
+
+    // MARK: - GlassEffectContainer
+    func glassEffectContainerBack(spacing: CGFloat = 10, @ViewBuilder content: @escaping () -> some View) -> some View {
+        if #available(iOS 26, *) { return _glassEffectContainerBack_iOS26(spacing: spacing, content: content) } else { return content() }
+    }
+    @available(iOS 26, *) func _glassEffectContainerBack_iOS26(spacing: CGFloat, @ViewBuilder content: @escaping () -> some View) -> some View {
+        GlassEffectContainer(spacing: spacing) { content() }
     }
 
-    /// Applies `scrollEdgeEffectStyle(.none, for:)` on iOS 26 and later;
-    /// no-op on earlier systems (the effect didn't exist, so nothing to disable).
-    @ViewBuilder func scrollEdgeEffectHiddenBack() -> some View {
-        if #available(iOS 26, *) {
-            self.scrollEdgeEffectStyle(.none, for: .horizontal)
-        } else {
-            self
-        }
+    // MARK: - Scroll edge effect
+    func scrollEdgeEffectHiddenBack() -> some View {
+        if #available(iOS 26, *) { return _scrollEdgeEffectHiddenBack_iOS26() } else { return self }
     }
-
-    /// Applies `.buttonStyle(.glassProminent)` on iOS 26 and later; falls back to
-    /// `.buttonStyle(.borderedProminent)` on earlier systems.
-    @ViewBuilder func glassProminentButtonStyleBack() -> some View {
-        if #available(iOS 26, *) {
-            self.buttonStyle(.glassProminent)
-        } else {
-            self.buttonStyle(.borderedProminent)
-        }
-    }
-
-    /// Wraps content in `GlassEffectContainer` on iOS 26+; no-op on earlier systems.
-    @ViewBuilder func glassEffectContainerBack(spacing: CGFloat = 10, @ViewBuilder content: @escaping () -> some View) -> some View {
-        if #available(iOS 26, *) {
-            GlassEffectContainer(spacing: spacing) { content() }
-        } else {
-            content()
-        }
-    }
-
-    /// Applies `.buttonStyle(.glassProminent)` on iOS 26 and later; falls back to
-    /// `.buttonStyle(.borderedProminent)` on earlier systems.
-    @ViewBuilder func glassProminentButtonStyleBack() -> some View {
-        if #available(iOS 26, *) {
-            self.buttonStyle(.glassProminent)
-        } else {
-            self.buttonStyle(.borderedProminent)
-        }
-    }
-
-    /// Applies `scrollEdgeEffectStyle(.none, for:)` on iOS 26 and later;
-    /// no-op on earlier systems (the effect didn't exist, so nothing to disable).
-    @ViewBuilder func scrollEdgeEffectHiddenBack() -> some View {
-        if #available(iOS 26, *) {
-            self.scrollEdgeEffectStyle(.none, for: .horizontal)
-        } else {
-            self
-        }
+    @available(iOS 26, *) func _scrollEdgeEffectHiddenBack_iOS26() -> some View {
+        self.scrollEdgeEffectStyle(.none, for: .horizontal)
     }
 }
 
