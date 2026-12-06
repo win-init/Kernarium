@@ -233,7 +233,7 @@ struct AddToHomeScreenGuide: View {
                     Divider().padding(.leading, 52)
                     step(4, AndroidAppsWords.step4, AndroidAppsWords.step4Detail) { MiniHomeSheet(app: app, scale: 0.8) }
                 }
-                .glassEffect(.regular, in: .rect(cornerRadius: 26))
+                .glassBack(in: .rect(cornerRadius: 26))
                 Text(AndroidAppsWords.tapNote(app.label).keepingTogether)
                     .font(.footnote)
                     .foregroundStyle(.secondary)

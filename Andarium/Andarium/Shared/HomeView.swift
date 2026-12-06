@@ -418,7 +418,7 @@ struct StartButton: View {
         .font(.body.weight(.semibold))
         .foregroundStyle(.white)
         .background(Capsule().fill(Color.accentColor))
-        .glassEffect(.regular.tint(Color.accentColor).interactive(), in: .capsule)
+        .glassBackTintedInteractive(in: .capsule, tint: Color.accentColor)
         .opacity(blocked ? 0.4 : 1)
         .disabled(blocked)
     }
@@ -640,7 +640,7 @@ struct NoticeCard: View {
             }
         }
         .padding(14)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        .glassBack(in: .rect(cornerRadius: 22))
         .accessibilityElement(children: .contain)
     }
 }
@@ -685,7 +685,7 @@ struct UnfinishedUpdateCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        .glassBack(in: .rect(cornerRadius: 22))
     }
 
     /// "Start in safe mode" rides on this card only when no Root card is up
@@ -750,7 +750,7 @@ struct EraseCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 26))
+        .glassBackInteractive(in: .rect(cornerRadius: 26))
     }
 }
 

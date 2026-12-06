@@ -122,7 +122,7 @@ struct ResolutionSheet: View {
                             .accessibilityIdentifier("resolution-choice-\(index)")
                     }
                 }
-                .glassEffect(.regular, in: .rect(cornerRadius: 26))
+                .glassBack(in: .rect(cornerRadius: 26))
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 24)

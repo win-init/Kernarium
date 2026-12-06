@@ -310,7 +310,7 @@ struct SnapshotTakeBar: View {
             .font(.body.weight(.semibold))
             .foregroundStyle(.white)
             .background(Capsule().fill(Color.accentColor))
-            .glassEffect(.regular.tint(Color.accentColor).interactive(), in: .capsule)
+            .glassBackTintedInteractive(in: .capsule, tint: Color.accentColor)
             .opacity(refusal == nil ? 1 : 0.4)
             .disabled(refusal != nil)
             .accessibilityIdentifier("snapshots-take")

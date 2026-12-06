@@ -425,7 +425,7 @@ struct NoticeBackingTests {
 
     @Test func theCheckSeesGlassWhereThereIsGlass() async throws {
         let glass = try await glassLayers(
-            of: Text(verbatim: "Glass").padding(20).glassEffect(.regular, in: .rect(cornerRadius: 22)))
+            of: Text(verbatim: "Glass").padding(20).glassBack(in: .rect(cornerRadius: 22)))
         #expect(glass > 0, "a notice drawn on glass would show a backdrop or shape layer of its glass")
     }
 

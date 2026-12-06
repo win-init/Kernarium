@@ -72,7 +72,7 @@ struct WhatsNewNotesList: View {
                                 WhatsNewEntryRow(entry: entry)
                             }
                         }
-                        .glassEffect(.regular, in: .rect(cornerRadius: 26))
+                        .glassBack(in: .rect(cornerRadius: 26))
                     }
                 }
             }

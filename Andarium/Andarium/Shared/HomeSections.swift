@@ -20,7 +20,7 @@ struct HomeSection<Content: View, Footer: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             title.homeSectionHeading()
             VStack(spacing: 0) { content }
-                .glassEffect(.regular, in: .rect(cornerRadius: 26))
+                .glassBack(in: .rect(cornerRadius: 26))
             footer
         }
     }
@@ -33,6 +33,65 @@ extension View {
             .foregroundStyle(.secondary)
             .padding(.leading, 18)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Applies `glassEffect` on iOS 26 and later; the view is unchanged on
+    /// earlier systems, so the same source builds against the iOS 18 SDK.
+    @ViewBuilder func glassBack<S: InsettableShape>(in shape: S) -> some View {
+        if #available(iOS 26, *) {
+            self.glassEffect(.regular, in: shape)
+        } else {
+            self
+        }
+    }
+
+    /// Applies `glassEffect(.regular.interactive())` on iOS 26 and later;
+    /// the view is unchanged on earlier systems.
+    @ViewBuilder func glassBackInteractive<S: InsettableShape>(in shape: S) -> some View {
+        if #available(iOS 26, *) {
+            self.glassEffect(.regular.interactive(), in: shape)
+        } else {
+            self
+        }
+    }
+
+    /// Applies `glassEffect(.regular.tint(_:))` on iOS 26 and later; the view
+    /// is unchanged on earlier systems.
+    @ViewBuilder func glassBackTinted<S: InsettableShape>(in shape: S, tint: Color) -> some View {
+        if #available(iOS 26, *) {
+            self.glassEffect(.regular.tint(tint), in: shape)
+        } else {
+            self
+        }
+    }
+
+    /// Applies `glassEffect(.regular.tint(_:).interactive())` on iOS 26 and
+    /// later; the view is unchanged on earlier systems.
+    @ViewBuilder func glassBackTintedInteractive<S: InsettableShape>(
+        in shape: S, tint: Color
+    ) -> some View {
+        if #available(iOS 26, *) {
+            self.glassEffect(.regular.tint(tint).interactive(), in: shape)
+        } else {
+            self
+        }
+    }
+
+    /// Applies `glassEffect(.regular)` with an optional tint on iOS 26 and
+    /// later; the view is unchanged on earlier systems. A `nil` tint means no
+    /// tint.
+    @ViewBuilder func glassBackConditionalTint<S: InsettableShape>(
+        in shape: S, tint: Color?
+    ) -> some View {
+        if #available(iOS 26, *) {
+            if let tint {
+                self.glassEffect(.regular.tint(tint), in: shape)
+            } else {
+                self.glassEffect(.regular, in: shape)
+            }
+        } else {
+            self
+        }
     }
 }
 
@@ -63,7 +122,7 @@ struct HomeGroup<Content: View, Footer: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(spacing: 0) { content }
-                .glassEffect(.regular, in: .rect(cornerRadius: 26))
+                .glassBack(in: .rect(cornerRadius: 26))
             footer
         }
     }

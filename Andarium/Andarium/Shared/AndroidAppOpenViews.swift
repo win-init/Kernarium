@@ -79,7 +79,7 @@ struct AppOpenWaitingCard: View {
             .accessibilityIdentifier("app-open-dont-open")
         }
         .padding(14)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        .glassBack(in: .rect(cornerRadius: 22))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("app-open-waiting-card")
     }

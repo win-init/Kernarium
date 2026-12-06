@@ -126,7 +126,7 @@ struct FilesBar: View {
         .padding(.leading, 12)
         .padding(.trailing, 16)
         .frame(height: Self.height)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassBackInteractive(in: .capsule)
     }
 
     private func crumb(_ index: Int, route: FolderRoute) -> some View {
@@ -311,13 +311,11 @@ struct TransferCapsule: View {
             summary
         }
         .clipShape(.rect(cornerRadius: radius, style: .continuous))
-        .glassEffect(glass, in: .rect(cornerRadius: radius, style: .continuous))
+        .glassBackConditionalTint(
+            in: .rect(cornerRadius: radius, style: .continuous),
+            tint: transfer.stage == .failed ? .red.opacity(0.16) : nil)
         .animation(.snappy, value: transfer.expanded)
         .animation(.snappy, value: transfer.stage)
-    }
-
-    private var glass: Glass {
-        transfer.stage == .failed ? .regular.tint(.red.opacity(0.16)) : .regular
     }
 
     private var summary: some View {
@@ -531,7 +529,7 @@ struct ConflictCard: View {
             .buttonBorderShape(.capsule)
         }
         .padding(16)
-        .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+        .glassBack(in: .rect(cornerRadius: 24, style: .continuous))
     }
 
     private func choice(_ title: String) -> some View {

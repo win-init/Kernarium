@@ -1,0 +1,105 @@
+workflows:
+  ios-simulator-check:
+    name: iOS Simulator Build Check
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      # Both AndariumCore and GuestHostCore Package.swift now declare
+      # platforms: [.iOS("18.0")], matching the project's
+      # IPHONEOS_DEPLOYMENT_TARGET = 18.7.8.
+    scripts:
+      - name: Show Xcode version
+        script: xcodebuild -version && swift --version
+      - name: Build Andarium for iOS Simulator (no signing)
+        script: |
+          set -euo pipefail
+          xcodebuild \
+            -project Andarium/Andarium.xcodeproj \
+            -scheme Andarium \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build \
+            | xcpretty || exit 1
+
+  ios-ipa-build:
+    name: iOS IPA Build
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      # You must configure the following in Codemagic UI > Environment variables:
+      #   - APP_STORE_CONNECT_API_KEY (base64 encoded .p8 file content) OR
+      #     DEVELOPER_PORTAL_API_KEY (if not using App Store Connect)
+      #   - DEVELOPMENT_TEAM (your 10-char Team ID)
+      #   - MATCH_PASSWORD (if using fastlane match for certs/profiles)
+      #   - Alternatively, configure code signing in Codemagic UI > Code signing
+      #     and upload your Distribution certificate + Provisioning Profile.
+    scripts:
+      - name: Show Xcode version
+        script: xcodebuild -version && swift --version
+      - name: Resolve SPM dependencies
+        script: |
+          xcodebuild \
+            -project Andarium/Andarium.xcodeproj \
+            -scheme Andarium \
+            -resolvePackageDependencies
+      - name: Build and Archive
+        script: |
+          set -euo pipefail
+          xcodebuild \
+            -project Andarium/Andarium.xcodeproj \
+            -scheme Andarium \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/Andarium.xcarchive \
+            DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM}" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="iPhone Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            archive \
+            | xcpretty || exit 1
+      - name: Export IPA
+        script: |
+          set -euo pipefail
+          cat > exportOptions.plist <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>method</key>
+  <string>app-store</string>
+  <key>teamID</key>
+  <string>${DEVELOPMENT_TEAM}</string>
+  <key>signingStyle</key>
+  <string>manual</string>
+  <key>stripSwiftSymbols</key>
+  <true/>
+  <key>uploadBitcode</key>
+  <false/>
+  <key>uploadSymbols</key>
+  <true/>
+</dict>
+</plist>
+EOF
+          xcodebuild \
+            -exportArchive \
+            -archivePath build/Andarium.xcarchive \
+            -exportPath build/ipa \
+            -exportOptionsPlist exportOptions.plist \
+            | xcpretty || exit 1
+    artifacts:
+      - build/ipa/Andarium.ipa
+    publishing:
+      email:
+        recipients:
+          - ${EMAIL_RECIPIENT}
+      # To auto-publish to TestFlight, uncomment and configure:
+      # app_store_connect:
+      #   api_key: ${APP_STORE_CONNECT_API_KEY}
+      #   api_key_id: ${APP_STORE_CONNECT_API_KEY_ID}
+      #   api_issuer_id: ${APP_STORE_CONNECT_API_ISSUER_ID}
