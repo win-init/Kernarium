@@ -1,6 +1,6 @@
 workflows:
   ios-simulator-check:
-    name: iOS Simulator Build Check
+    name: iOS Device Build Check (using prebuilt device frameworks)
     instance_type: mac_mini_m2
     max_build_duration: 15
     environment:
@@ -24,7 +24,7 @@ workflows:
           echo "Downloading IPA from $IPA_URL"
           curl -L --fail -o Andarium.ipa "$IPA_URL"
 
-          # Extract Frameworks from the IPA
+          # Extract Frameworks from the IPA (these are iphoneos/arm64 device slices)
           unzip -q Andarium.ipa -d ipa_extract
           FRAMEWORKS_DIR="ipa_extract/Payload/Andarium.app/Frameworks"
           if [ ! -d "$FRAMEWORKS_DIR" ]; then
@@ -32,7 +32,8 @@ workflows:
             exit 1
           fi
 
-          # Create .build/kernarium-xcframeworks and repackage each .framework as XCFramework
+          # Create .build/kernarium-xcframeworks and wrap each .framework as XCFramework
+          # The extracted frameworks are already iphoneos/arm64 (device) slices.
           mkdir -p .build/kernarium-xcframeworks
           for fw in KRuntime_Android_6_18_4K MesaEGL MesaGallium; do
             FW_PATH="$FRAMEWORKS_DIR/$fw.framework"
@@ -40,47 +41,37 @@ workflows:
               echo "ERROR: $fw.framework not found in IPA" >&2
               exit 1
             fi
-            echo "Creating $fw.xcframework (simulator slice)"
-            # Create simulator-only XCFramework
+            echo "Creating $fw.xcframework (device slice)"
             xcodebuild -create-xcframework \
               -framework "$FW_PATH" \
               -output ".build/kernarium-xcframeworks/$fw.xcframework"
           done
 
-          # KosmicKrisp is device-only; create a dummy simulator stub so xcodebuild doesn't fail
-          # (Andarium embeds it device-only, but the build references it)
+          # KosmicKrisp is device-only in the IPA; wrap it as a single-slice XCFramework
           KOSMIK_PATH="$FRAMEWORKS_DIR/KosmicKrisp.framework"
           if [ -d "$KOSMIK_PATH" ]; then
-            echo "Creating KosmicKrisp.xcframework (device slice only, stub simulator)"
-            # Create a minimal simulator slice (empty framework) to satisfy the reference
-            STUB_DIR=$(mktemp -d)
-            mkdir -p "$STUB_DIR/KosmicKrisp.framework"
-            # Minimal binary stub (arm64 simulator)
-            echo 'int _KosmicKrisp_stub(void){return 0;}' | clang -target arm64-apple-ios18.0-simulator -c -o "$STUB_DIR/KosmicKrisp.framework/KosmicKrisp" -x c -
+            echo "Creating KosmicKrisp.xcframework (device slice only)"
             xcodebuild -create-xcframework \
               -framework "$KOSMIK_PATH" \
-              -framework "$STUB_DIR/KosmicKrisp.framework" \
               -output ".build/kernarium-xcframeworks/KosmicKrisp.xcframework"
-            rm -rf "$STUB_DIR"
           fi
 
           # Cleanup
           rm -rf Andarium.ipa ipa_extract
           echo "All XCFrameworks ready in .build/kernarium-xcframeworks/"
-      - name: Build Andarium for iOS Simulator (no signing)
+      - name: Build Andarium for iOS Device (no signing)
         script: |
           set -euo pipefail
           xcodebuild \
             -project Andarium/Andarium.xcodeproj \
             -scheme Andarium \
             -configuration Release \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build \
-            | xcpretty || exit 1
+            build || exit 1
 
   ios-ipa-build:
     name: iOS IPA Build
@@ -155,8 +146,7 @@ workflows:
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="iPhone Distribution" \
             PROVISIONING_PROFILE_SPECIFIER="" \
-            archive \
-            | xcpretty || exit 1
+            archive || exit 1
       - name: Export IPA
         script: |
           set -euo pipefail
@@ -171,7 +161,6 @@ workflows:
             -exportArchive \
             -archivePath build/Andarium.xcarchive \
             -exportPath build/ipa \
-            -exportOptionsPlist exportOptions.plist \
-            | xcpretty || exit 1
+            -exportOptionsPlist exportOptions.plist || exit 1
     artifacts:
       - build/ipa/Andarium.ipa
