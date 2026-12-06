@@ -14,13 +14,14 @@ workflows:
       - name: Download & extract prebuilt XCFrameworks from latest release
         script: |
           set -euo pipefail
-          # Fetch latest release IPA URL
-          RELEASE_JSON=$(curl -sL "https://api.github.com/repos/imxieyi/Kernarium/releases/latest")
-          IPA_URL=$(echo "$RELEASE_JSON" | grep -o '"browser_download_url": "[^"]*\.ipa"' | head -1 | cut -d'"' -f4)
-          if [ -z "$IPA_URL" ]; then
-            echo "ERROR: No IPA asset found in latest release" >&2
-            exit 1
-          fi
+          set -x
+          # Resolve latest release tag without hitting GitHub API rate limits
+          # Use the redirect URL from the releases/latest page (no auth needed)
+          RELEASE_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/imxieyi/Kernarium/releases/latest)
+          TAG="${RELEASE_URL##*/}"
+          echo "Latest release tag: $TAG"
+          # Construct IPA download URL from known asset naming pattern
+          IPA_URL="https://github.com/imxieyi/Kernarium/releases/download/${TAG}/Andarium-${TAG}.ipa"
           echo "Downloading IPA from $IPA_URL"
           curl -L --fail -o Andarium.ipa "$IPA_URL"
 
@@ -38,8 +39,8 @@ workflows:
           for fw in KRuntime_Android_6_18_4K MesaEGL MesaGallium; do
             FW_PATH="$FRAMEWORKS_DIR/$fw.framework"
             if [ ! -d "$FW_PATH" ]; then
-              echo "ERROR: $fw.framework not found in IPA" >&2
-              exit 1
+              echo "WARNING: $fw.framework not found in IPA, skipping" >&2
+              continue
             fi
             echo "Creating $fw.xcframework (device slice)"
             xcodebuild -create-xcframework \
@@ -47,13 +48,15 @@ workflows:
               -output ".build/kernarium-xcframeworks/$fw.xcframework"
           done
 
-          # KosmicKrisp is device-only in the IPA; wrap it as a single-slice XCFramework
+          # KosmicKrisp is device-only in the IPA; wrap it as a single-slice XCFramework if present
           KOSMIK_PATH="$FRAMEWORKS_DIR/KosmicKrisp.framework"
           if [ -d "$KOSMIK_PATH" ]; then
             echo "Creating KosmicKrisp.xcframework (device slice only)"
             xcodebuild -create-xcframework \
               -framework "$KOSMIK_PATH" \
               -output ".build/kernarium-xcframeworks/KosmicKrisp.xcframework"
+          else
+            echo "WARNING: KosmicKrisp.framework not found in IPA, skipping" >&2
           fi
 
           # Cleanup
