@@ -15,15 +15,19 @@ workflows:
         script: |
           set -euo pipefail
           set -x
-          # Resolve latest release tag without hitting GitHub API rate limits
-          # Use the redirect URL from the releases/latest page (no auth needed)
-          RELEASE_URL=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/imxieyi/Kernarium/releases/latest)
-          TAG="${RELEASE_URL##*/}"
-          echo "Latest release tag: $TAG"
-          # Release tags are prefixed with "andarium-" but IPA assets use the version without prefix
-          # e.g., tag "andarium-1.2" -> asset "Andarium-1.2.ipa"
-          VERSION="${TAG#andarium-}"
-          IPA_URL="https://github.com/imxieyi/Kernarium/releases/download/${TAG}/Andarium-${VERSION}.ipa"
+          # Fetch exact IPA downloadURL from sideload/source.json (no GitHub API rate limits, no guessing)
+          # JSON path: .apps[0].versions[0].downloadURL
+          IPA_URL=$(python3 -c "
+import urllib.request, json
+url = 'https://raw.githubusercontent.com/imxieyi/Kernarium/main/sideload/source.json'
+with urllib.request.urlopen(url) as f:
+    data = json.load(f)
+print(data['apps'][0]['versions'][0]['downloadURL'])
+")
+          if [ -z "$IPA_URL" ]; then
+            echo "ERROR: Could not resolve downloadURL from source.json" >&2
+            exit 1
+          fi
           echo "Downloading IPA from $IPA_URL"
           curl -L --fail -o Andarium.ipa "$IPA_URL"
 
