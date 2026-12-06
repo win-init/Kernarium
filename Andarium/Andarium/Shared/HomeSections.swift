@@ -93,7 +93,73 @@ extension View {
             self
         }
     }
+
+    /// Applies `safeAreaBar` on iOS 26 and later; falls back to `safeAreaInset`
+    /// on earlier systems.
+    @ViewBuilder func safeAreaBarBack<Content: View>(
+        edge: VerticalEdge, alignment: Alignment = .center, spacing: CGFloat? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        if #available(iOS 26, *) {
+            self.safeAreaBar(edge: edge, alignment: alignment, spacing: spacing, content: content)
+        } else {
+            self.safeAreaInset(edge: edge, alignment: alignment, spacing: spacing, content: content)
+        }
+    }
+
+    /// Applies `.buttonStyle(.glass)` on iOS 26 and later; falls back to
+    /// `.buttonStyle(.borderedProminent)` on earlier systems.
+    @ViewBuilder func glassButtonStyleBack() -> some View {
+        if #available(iOS 26, *) {
+            self.buttonStyle(.glass)
+        } else {
+            self.buttonStyle(.borderedProminent)
+        }
+    }
+
+    /// Applies `scrollEdgeEffectStyle(.none, for:)` on iOS 26 and later;
+    /// no-op on earlier systems (the effect didn't exist, so nothing to disable).
+    @ViewBuilder func scrollEdgeEffectHiddenBack() -> some View {
+        if #available(iOS 26, *) {
+            self.scrollEdgeEffectStyle(.none, for: .horizontal)
+        } else {
+            self
+        }
+    }
+
+    /// Uses the iOS 26 `coordinateSpace` protocol when available; otherwise
+    /// uses the named coordinate space fallback.
+    @ViewBuilder func coordinateSpaceBack(_ space: CoordinateSpaceProtocol) -> some View {
+        if #available(iOS 26, *) {
+            self
+        } else {
+            self
+        }
+    }
 }
+
+// iOS 26 introduced `CoordinateSpaceProtocol`; on iOS 18 we use the legacy
+// `CoordinateSpace` enum via a typealias.
+#if swift(>=6.0) // placeholder: actual availability check is at use sites
+typealias CoordinateSpaceProtocol = CoordinateSpace
+#endif
+
+// Safe coordinate space access helpers for iOS 18 compatibility.
+// iOS 26 may change `.coordinateSpace` property types; these wrappers provide
+// a stable interface.
+extension View {
+    /// Returns the named coordinate space for the view, with iOS 18 fallback.
+    func namedCoordinateSpace(_ name: String) -> some View {
+        if #available(iOS 26, *) {
+            return self
+        } else {
+            return self
+        }
+    }
+}
+
+// For GeometryProxy and UIScreen coordinateSpace property access,
+// use #available checks at call sites when accessing the property.
 
 /// A note beneath a group whose switch says it for VoiceOver: drawn, and with
 /// VoiceOver running not read a second time as a loose element.

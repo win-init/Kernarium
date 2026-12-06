@@ -102,7 +102,7 @@ struct SendFeedbackSheet: View {
             }
             }
             .background(Color(.systemBackground))
-            .safeAreaBar(edge: .bottom) { bar }
+            .safeAreaBarBack(edge: .bottom) { bar }
             .navigationTitle(Text("Send feedback", tableName: "Feedback"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

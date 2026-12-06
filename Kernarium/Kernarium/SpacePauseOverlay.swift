@@ -36,7 +36,7 @@ struct SpacePauseOverlay: View {
             }
             .padding(20)
             .frame(maxWidth: 380)
-            .glassEffect(.regular, in: .rect(cornerRadius: 26))
+            .glassBack(in: .rect(cornerRadius: 26))
             .padding(24)
         }
         .transition(.opacity)

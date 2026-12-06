@@ -187,7 +187,7 @@ struct FilesBar: View {
                 } label: {
                     actionLabel("Import", symbol: "square.and.arrow.down")
                 }
-                .buttonStyle(.glass)
+                .glassButtonStyleBack()
                 .disabled(browser.busy || !browser.canImport(into: browser.current))
             } else {
                 Button {
@@ -246,7 +246,7 @@ private extension View {
     /// The trail scrolls inside its capsule, which needs no scroll-edge
     /// treatment of its own.
     func scrollEdgeEffectHidden() -> some View {
-        scrollEdgeEffectStyle(.none, for: .horizontal)
+        .scrollEdgeEffectHiddenBack()
     }
 }
 

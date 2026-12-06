@@ -129,7 +129,7 @@ struct SnapshotList: View {
                 }
             }
         }
-        .safeAreaBar(edge: .bottom) { SnapshotTakeBar() }
+        .safeAreaBarBack(edge: .bottom) { SnapshotTakeBar() }
         // The take prompt's keyboard covers the bar instead of lifting it.
         .ignoresSafeArea(.keyboard)
     }

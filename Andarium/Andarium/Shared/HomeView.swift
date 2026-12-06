@@ -41,7 +41,7 @@ struct HomeView: View {
                                 }
                             }
                         }
-                        .safeAreaBar(edge: .bottom) { startBar(wide: wide) }
+                        .safeAreaBarBack(edge: .bottom) { startBar(wide: wide) }
                     } else {
                         WelcomeView()
                     }
@@ -133,7 +133,7 @@ struct HomeView: View {
             .padding(.top, 8)
             .padding(.bottom, 20)
         }
-        .safeAreaBar(edge: .bottom) { startBar(wide: false) }
+        .safeAreaBarBack(edge: .bottom) { startBar(wide: false) }
         let second = ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 22) {
@@ -565,7 +565,7 @@ struct NoticeAction {
 struct NoticeCard: View {
     private func actionButton(_ action: NoticeAction) -> some View {
         Button(action.label, action: action.perform)
-            .buttonStyle(.glass)
+            .glassButtonStyleBack()
             .controlSize(.small)
             .accessibilityHint(action.hint ?? "")
             .accessibilityIdentifier(action.identifier ?? "")
@@ -697,7 +697,7 @@ struct UnfinishedUpdateCard: View {
     @ViewBuilder private var safeStartButton: some View {
         if safeStartOffered {
             Button(RootWords.safeStart) { model.askSafeStart() }
-                .buttonStyle(.glass)
+                .glassButtonStyleBack()
                 .controlSize(.regular)
                 .accessibilityIdentifier("home-update-safe-start")
         }
@@ -706,7 +706,7 @@ struct UnfinishedUpdateCard: View {
     @ViewBuilder private var restoreButton: some View {
         if canRestore {
             Button("Restore") { Task { await model.restoreUpdate() } }
-                .buttonStyle(.glass)
+                .glassButtonStyleBack()
                 .controlSize(.regular)
                 .accessibilityIdentifier("home-update-restore")
         }

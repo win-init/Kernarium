@@ -279,7 +279,7 @@ struct ContentView: View {
             floatingIcon(systemName: systemName)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .circle)
+        .glassBackInteractive(in: .circle)
         .glassEffectID(identifier, in: floatingButtonNamespace)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityIdentifier(identifier)
@@ -484,7 +484,7 @@ private struct GuestRestartingBadge: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .glassEffect(.regular, in: .capsule)
+        .glassBack(in: .capsule)
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("guestRestartingBadge")
@@ -602,7 +602,7 @@ private struct GuestNoticeCard: View {
         }
         .padding(20)
         .frame(maxWidth: 320)
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .glassBack(in: .rect(cornerRadius: 20))
     }
 }
 

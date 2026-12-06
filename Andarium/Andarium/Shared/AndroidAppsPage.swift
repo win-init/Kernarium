@@ -246,7 +246,7 @@ struct AddToHomeScreenGuide: View {
             .frame(maxWidth: .infinity)
         }
         .background(Color(.systemGroupedBackground))
-        .safeAreaBar(edge: .bottom) { ShortcutsLinkBar(caption: AndroidAppsWords.linkCaption) }
+        .safeAreaBarBack(edge: .bottom) { ShortcutsLinkBar(caption: AndroidAppsWords.linkCaption) }
         .navigationTitle(AndroidAppsWords.featureName)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("add-to-home-screen-guide")
