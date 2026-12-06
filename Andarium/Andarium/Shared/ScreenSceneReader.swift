@@ -28,7 +28,6 @@ final class ScreenSceneReader {
         probe.isAccessibilityElement = false
         probe.accessibilityElementsHidden = true
         probe.alpha = 0
-        probe.cornerConfiguration = .corners(radius: .containerConcentric())
         probe.reported = { [weak self] in self?.probeDidLayout?() }
         view.insertSubview(probe, at: 0)
     }
@@ -54,7 +53,7 @@ final class ScreenSceneReader {
             occlusions = view.reservedRegions(kind: .occlusion).map(\.frame)
         }
         let screenBounds = scene.screen.bounds.size
-        let sceneBounds = scene.effectiveGeometry.coordinateSpace.bounds.size
+        let sceneBounds = scene.coordinateSpace.bounds.size
         let fills = abs(sceneBounds.width - screenBounds.width) < 0.5 && abs(sceneBounds.height - screenBounds.height) < 0.5
         return ScreenReading(
             device: Self.device(isPhone: isPhone), window: window, safeArea: safe, occlusions: occlusions,
@@ -79,9 +78,9 @@ private final class CornerProbeView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        let next = ScreenReading.Corners(
-            topLeft: effectiveRadius(corner: .topLeft), topRight: effectiveRadius(corner: .topRight),
-            bottomLeft: effectiveRadius(corner: .bottomLeft), bottomRight: effectiveRadius(corner: .bottomRight))
+        // The display's radii are an iOS 26 reading (`cornerConfiguration` and
+        // `effectiveRadius(corner:)`); before it the window is taken as square.
+        let next = ScreenReading.Corners()
         guard next != corners || measuredSize != bounds.size else { return }
         corners = next
         measuredSize = bounds.size

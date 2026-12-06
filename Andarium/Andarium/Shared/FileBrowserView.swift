@@ -228,7 +228,10 @@ struct FolderPage: View {
                 .disabled(browser.busy || !browser.canImport(into: browser.current))
             }
         }
-        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        // iOS 18 has no `ToolbarSpacer`: a fixed gap stands in for it.
+        ToolbarItem(placement: .topBarTrailing) {
+            Color.clear.frame(width: 8, height: 1)
+        }
         ToolbarItem(placement: .confirmationAction) {
             Button("Done", systemImage: "checkmark", action: close)
         }

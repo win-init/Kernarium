@@ -16,7 +16,7 @@ enum SceneCoverage {
 
     static func covers(_ scene: UIWindowScene) -> Bool {
         covers(
-            sceneSize: scene.effectiveGeometry.coordinateSpace.bounds.size,
+            sceneSize: scene.coordinateSpace.bounds.size,
             screenSize: scene.screen.bounds.size
         )
     }
@@ -49,18 +49,12 @@ struct SceneCoverageReader: UIViewRepresentable {
 
 final class SceneCoverageView: UIView {
     var report: (@MainActor (Bool) -> Void)?
-    private var observation: NSKeyValueObservation?
     private var reported: Bool?
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        observation = nil
         guard let scene = window?.windowScene else { return }
-        observation = scene.observe(
-            \.effectiveGeometry, options: [.initial, .new]
-        ) { [weak self] scene, _ in
-            MainActor.assumeIsolated { self?.update(from: scene) }
-        }
+        update(from: scene)
     }
 
     override func layoutSubviews() {
