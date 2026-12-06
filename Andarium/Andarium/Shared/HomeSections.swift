@@ -35,76 +35,75 @@ extension View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    // MARK: - Glass effect helpers (iOS 26+ with iOS 18 fallbacks)
+    // MARK: - Panel and bar helpers (native iOS 18)
 
-    @ViewBuilder func glassBack<S: InsettableShape>(in shape: S) -> some View {
-        if #available(iOS 26, *) { glassEffect(.regular, in: shape) } else { self }
+    /// A section's panel: the system's material behind the rows.
+    func glassBack<S: InsettableShape>(in shape: S) -> some View {
+        background(.regularMaterial, in: shape)
     }
 
-    @ViewBuilder func glassBackInteractive<S: InsettableShape>(in shape: S) -> some View {
-        if #available(iOS 26, *) { glassEffect(.regular.interactive(), in: shape) } else { self }
+    /// A panel whose rows are controls: the same material, as a material has
+    /// no interactive state to offer.
+    func glassBackInteractive<S: InsettableShape>(in shape: S) -> some View {
+        background(.regularMaterial, in: shape)
     }
 
-    @ViewBuilder func glassBackTinted<S: InsettableShape>(in shape: S, tint: Color) -> some View {
-        if #available(iOS 26, *) { glassEffect(.regular.tint(tint), in: shape) } else { self }
-    }
-
-    @ViewBuilder func glassBackTintedInteractive<S: InsettableShape>(in shape: S, tint: Color) -> some View {
-        if #available(iOS 26, *) { glassEffect(.regular.tint(tint).interactive(), in: shape) } else { self }
-    }
-
-    @ViewBuilder func glassBackConditionalTint<S: InsettableShape>(in shape: S, tint: Color?) -> some View {
-        if #available(iOS 26, *), let tint {
-            glassEffect(.regular.tint(tint), in: shape)
-        } else if #available(iOS 26, *) {
-            glassEffect(.regular, in: shape)
-        } else {
-            self
+    /// A panel washed with `tint` over the material.
+    func glassBackTinted<S: InsettableShape>(in shape: S, tint: Color) -> some View {
+        background {
+            shape.fill(.regularMaterial)
+                .overlay(shape.fill(tint.opacity(0.22)))
         }
     }
 
-    @ViewBuilder func glassButtonStyleBack() -> some View {
-        if #available(iOS 26, *) { buttonStyle(.glass) } else { buttonStyle(.borderedProminent) }
+    /// A tinted panel whose rows are controls.
+    func glassBackTintedInteractive<S: InsettableShape>(in shape: S, tint: Color) -> some View {
+        glassBackTinted(in: shape, tint: tint)
     }
 
-    @ViewBuilder func glassProminentButtonStyleBack() -> some View {
-        if #available(iOS 26, *) { buttonStyle(.glassProminent) } else { buttonStyle(.borderedProminent) }
+    /// A panel tinted only when a tint is given.
+    @ViewBuilder func glassBackConditionalTint<S: InsettableShape>(in shape: S, tint: Color?) -> some View {
+        if let tint {
+            glassBackTinted(in: shape, tint: tint)
+        } else {
+            glassBack(in: shape)
+        }
     }
 
-    @ViewBuilder func glassEffectContainerBack(
+    func glassButtonStyleBack() -> some View {
+        buttonStyle(.borderedProminent)
+    }
+
+    func glassProminentButtonStyleBack() -> some View {
+        buttonStyle(.borderedProminent)
+    }
+
+    /// The controls of one panel, drawn where they are: iOS 18 has no
+    /// container that merges their backgrounds.
+    func glassEffectContainerBack(
         spacing: CGFloat = 10, @ViewBuilder content: @escaping () -> some View
     ) -> some View {
-        if #available(iOS 26, *) {
-            GlassEffectContainer(spacing: spacing) { content() }
-        } else {
-            content()
-        }
+        content()
     }
 
-    @ViewBuilder func scrollEdgeEffectHiddenBack() -> some View {
-        if #available(iOS 26, *) {
-            scrollEdgeEffectStyle(.none, for: .horizontal)
-        } else {
-            self
-        }
+    /// A scroll view's own edge effect is the system's on iOS 18.
+    func scrollEdgeEffectHiddenBack() -> some View {
+        self
     }
 
-    // MARK: - Safe area bar (iOS 26 safeAreaBar -> iOS 18 safeAreaInset)
+    // MARK: - Safe area bar
 
-    @ViewBuilder func safeAreaBarBack<Content: View>(
+    /// A bar fixed to an edge of the screen.
+    func safeAreaBarBack<Content: View>(
         edge: VerticalEdge, alignment: Alignment = .center, spacing: CGFloat? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        if #available(iOS 26, *) {
-            safeAreaBar(edge: edge, alignment: alignment, spacing: spacing, content: content)
-        } else {
-            safeAreaInset(
-                edge: edge, alignment: horizontalEdge(alignment), spacing: spacing,
-                content: content)
-        }
+        safeAreaInset(
+            edge: edge, alignment: horizontalEdge(alignment), spacing: spacing,
+            content: content)
     }
 
-    /// The horizontal part of an alignment, for `safeAreaInset` before iOS 26.
+    /// The horizontal part of an alignment, for `safeAreaInset`.
     private func horizontalEdge(_ alignment: Alignment) -> HorizontalAlignment {
         switch alignment {
         case .leading: return .leading
