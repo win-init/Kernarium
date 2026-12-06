@@ -11,14 +11,24 @@ workflows:
     scripts:
       - name: Show Xcode version
         script: xcodebuild -version && swift --version
+      - name: Install build tools (brew + pip)
+        script: |
+          set -euo pipefail
+          brew update
+          brew install cmake ninja meson glslang python3 bison flex pkg-config
+          pip3 install --break-system-packages mako packaging pyyaml
       - name: Prepare apple-gpu-vulkan-experiment dependencies
         script: |
           set -euo pipefail
-          ./dependencies/prepare.sh --product apple-gpu-vulkan-experiment --no-fetch
+          ./dependencies/prepare.sh --product apple-gpu-vulkan-experiment
       - name: Build apple-gpu for iOS Simulator (software GPU)
         script: |
           set -euo pipefail
-          ./dependencies/build-apple-gpu.sh --platform ios-simulator --verify-only
+          ./dependencies/build-apple-gpu.sh --platform ios-simulator
+      - name: Configure Kernarium iOS Simulator Android runtime (4 KiB, software GPU)
+        script: |
+          set -euo pipefail
+          cmake --preset kernarium-ios-simulator-android
       - name: Build Kernarium iOS Simulator Android runtime (4 KiB, software GPU)
         script: |
           set -euo pipefail
@@ -58,22 +68,36 @@ workflows:
     scripts:
       - name: Show Xcode version
         script: xcodebuild -version && swift --version
+      - name: Install build tools (brew + pip)
+        script: |
+          set -euo pipefail
+          brew update
+          brew install cmake ninja meson glslang python3 bison flex pkg-config
+          pip3 install --break-system-packages mako packaging pyyaml
       - name: Prepare apple-gpu-vulkan-experiment dependencies
         script: |
           set -euo pipefail
-          ./dependencies/prepare.sh --product apple-gpu-vulkan-experiment --no-fetch
+          ./dependencies/prepare.sh --product apple-gpu-vulkan-experiment
       - name: Build apple-gpu for iOS Device (Metal GPU)
         script: |
           set -euo pipefail
-          ./dependencies/build-apple-gpu.sh --platform ios --verify-only
+          ./dependencies/build-apple-gpu.sh --platform ios
       - name: Build apple-gpu for iOS Simulator (software GPU)
         script: |
           set -euo pipefail
-          ./dependencies/build-apple-gpu.sh --platform ios-simulator --verify-only
+          ./dependencies/build-apple-gpu.sh --platform ios-simulator
+      - name: Configure Kernarium iOS Device Android runtime (4 KiB)
+        script: |
+          set -euo pipefail
+          cmake --preset kernarium-ios-device-android
       - name: Build Kernarium iOS Device Android runtime (4 KiB)
         script: |
           set -euo pipefail
           cmake --build --preset kernarium-ios-device-android --target KernariumRuntime --parallel
+      - name: Configure Kernarium iOS Simulator Android runtime (4 KiB, software GPU)
+        script: |
+          set -euo pipefail
+          cmake --preset kernarium-ios-simulator-android
       - name: Build Kernarium iOS Simulator Android runtime (4 KiB, software GPU)
         script: |
           set -euo pipefail
