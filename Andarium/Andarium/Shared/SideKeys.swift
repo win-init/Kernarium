@@ -194,15 +194,13 @@ struct SideKeysOverlay: View {
                 .allowsHitTesting(false)
                 .transition(.opacity)
 
-                .glassEffectContainerBack(spacing: 4) {
-                    HStack(alignment: .top, spacing: KeyMetrics.columnGap) {
-                        if leading {
-                            powerColumn
-                            if !recoveryMode { guestColumn }
-                        } else {
-                            if !recoveryMode { guestColumn }
-                            powerColumn
-                        }
+                HStack(alignment: .top, spacing: KeyMetrics.columnGap) {
+                    if leading {
+                        powerColumn
+                        if !recoveryMode { guestColumn }
+                    } else {
+                        if !recoveryMode { guestColumn }
+                        powerColumn
                     }
                 }
                 .accessibilityAction(.escape) {

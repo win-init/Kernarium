@@ -35,18 +35,16 @@ struct FilesBar: View {
     }
 
     var body: some View {
-        .glassEffectContainerBack(spacing: 10) {
-            VStack(spacing: 10) {
-                if browser.conflict != nil || browser.transfer != nil {
-                    FileTransferSlot(browser: browser)
+        VStack(spacing: 10) {
+            if browser.conflict != nil || browser.transfer != nil {
+                FileTransferSlot(browser: browser)
+            }
+            if browser.browsing, usable {
+                HStack(spacing: 10) {
+                    trail
+                    if !importIsInToolbar { action }
                 }
-                if browser.browsing, usable {
-                    HStack(spacing: 10) {
-                        trail
-                        if !importIsInToolbar { action }
-                    }
-                    .transition(.opacity)
-                }
+                .transition(.opacity)
             }
         }
         .padding(.horizontal, 16)

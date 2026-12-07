@@ -78,12 +78,26 @@ extension View {
         buttonStyle(.borderedProminent)
     }
 
-    /// The controls of one panel, drawn where they are: iOS 18 has no
-    /// container that merges their backgrounds.
-    func glassEffectContainerBack(
-        spacing: CGFloat = 10, @ViewBuilder content: @escaping () -> some View
-    ) -> some View {
-        content()
+    /// A navigation title with a line under it: iOS 18 has no
+    /// `navigationSubtitle`, so both stand in the toolbar's principal slot.
+    func navigationTitleWithSubtitleBack(_ title: String, subtitle: String) -> some View {
+        navigationTitle(title)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    VStack(spacing: 1) {
+                        Text(title)
+                            .font(.headline)
+                            .lineLimit(1)
+                        if !subtitle.isEmpty {
+                            Text(subtitle)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
     }
 
     /// A scroll view's own edge effect is the system's on iOS 18.

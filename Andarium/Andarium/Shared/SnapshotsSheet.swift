@@ -24,8 +24,7 @@ struct SnapshotsSheet: View {
                     }
                 }
                 .background(Color(.systemGroupedBackground))
-                .navigationTitle(SnapshotWords.title)
-                .navigationSubtitle(subtitle)
+                .navigationTitleWithSubtitleBack(SnapshotWords.title, subtitle: subtitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
